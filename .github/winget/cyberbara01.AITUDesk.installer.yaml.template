@@ -16,7 +16,6 @@ ReleaseDate: {{date}}
 AppsAndFeaturesEntries:
 - DisplayName: AITU Desk
   Publisher: AITU Desk
-  DisplayVersion: {{version}}
   ProductCode: AITU Desk
 Installers:
 - Architecture: x64
