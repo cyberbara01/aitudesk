@@ -9,6 +9,7 @@
 Часы, заряд и сеть, нагрузка компьютера, ярлыки, заметки с дедлайнами, расписание пар, календарь,<br>карта AITU и ваши картинки лежат прямо на обоях.
 
 [![Версия](https://img.shields.io/github/v/release/cyberbara01/aitudesk?label=%D0%B2%D0%B5%D1%80%D1%81%D0%B8%D1%8F&color=0078D4)](https://github.com/cyberbara01/aitudesk/releases/latest)
+[![winget](https://img.shields.io/winget/v/cyberbara01.AITUDesk?label=winget&color=0078D4)](#установка)
 [![Windows 11](https://img.shields.io/badge/Windows-11%2C_64--bit-0078D4)](#установка)
 [![Русский, казахский и английский](https://img.shields.io/badge/%D1%8F%D0%B7%D1%8B%D0%BA%D0%B8-%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%2C_%D2%9B%D0%B0%D0%B7%D0%B0%D2%9B%D1%88%D0%B0%2C_English-0078D4)](README.md)
 [![Лицензия MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-2EA043)](LICENSE)
@@ -16,6 +17,8 @@
 [![Без прав администратора](https://img.shields.io/badge/%D0%BF%D1%80%D0%B0%D0%B2%D0%B0_%D0%B0%D0%B4%D0%BC%D0%B8%D0%BD%D0%B8%D1%81%D1%82%D1%80%D0%B0%D1%82%D0%BE%D1%80%D0%B0-%D0%BD%D0%B5_%D0%BD%D1%83%D0%B6%D0%BD%D1%8B-2EA043)](#установка)
 
 <a href="https://github.com/cyberbara01/aitudesk/releases/latest"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20Windows%2011-0078D4?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyBmaWxsPSIjZmZmZmZmIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTMgM2ExIDEgMCAxIDAtMiAwdjEyLjA5bC0zLjMtMy4zYTEgMSAwIDAgMC0xLjQgMS40Mmw1IDVhMSAxIDAgMCAwIDEuNCAwbDUtNWExIDEgMCAwIDAtMS40LTEuNDJMMTMgMTUuMXpNNSAyMGExIDEgMCAxIDAgMCAyaDE0YTEgMSAwIDEgMCAwLTJ6Ii8%2BPC9zdmc%2B" alt="Скачать для Windows 11"></a>
+
+или в терминале: `winget install aitudesk`
 
 **Русский** · [Қазақша](README.kk.md) · [English](README.md)
 
@@ -108,6 +111,19 @@
 
 ## Установка
 
+**Через winget**, в терминале или PowerShell:
+
+```powershell
+winget install aitudesk
+```
+
+winget скачает установщик из последнего релиза, сверит его SHA256 и установит. В первый раз winget может
+попросить принять условия своих источников: ответьте Y. Затем откройте AITU Desk из меню «Пуск»: откроется окно
+настроек с короткой инструкцией, а на рабочем столе появятся виджеты. Новая версия ставится командой
+`winget upgrade aitudesk`.
+
+**Или установщиком:**
+
 1. Скачайте `AITU-Desk_<версия>_x64-setup.exe` со страницы [последнего релиза](https://github.com/cyberbara01/aitudesk/releases/latest) и запустите.
 2. Если Windows покажет «Система Windows защитила ваш компьютер», нажмите «Подробнее», затем «Выполнить в любом
    случае». Предупреждение появляется, потому что приложение не подписано платным сертификатом.
@@ -126,6 +142,8 @@
 ```powershell
 Get-FileHash ".\AITU-Desk_1.0.0_x64-setup.exe" -Algorithm SHA256
 ```
+
+winget делает эту проверку сам и ставит только файл с тем же хешем.
 
 GitHub ещё и подтверждает, что сам собрал файл из этого репозитория: тот же хеш есть на странице
 [подтверждений сборки](https://github.com/cyberbara01/aitudesk/attestations). Эту запись делает GitHub Actions во
@@ -185,6 +203,8 @@ gh attestation verify ".\AITU-Desk_1.0.0_x64-setup.exe" --repo cyberbara01/aitud
 и настройки; без неё они останутся на случай повторной установки. Перед удалением всё можно сохранить в конфиг в
 разделе «Конфиги». Чтобы начать заново без удаления, кнопка «Сбросить всё» внизу «Общих» сделает приложение таким,
 как сразу после установки.
+
+Или в терминале: `winget uninstall aitudesk`.
 </details>
 
 ## Почему ему можно доверять
@@ -256,7 +276,7 @@ gh attestation verify ".\AITU-Desk_1.0.0_x64-setup.exe" --repo cyberbara01/aitud
 
 | Что | Где |
 | --- | --- |
-| Скачать | [Последний релиз](https://github.com/cyberbara01/aitudesk/releases/latest) |
+| Скачать | [Последний релиз](https://github.com/cyberbara01/aitudesk/releases/latest) или `winget install aitudesk` (полное имя `cyberbara01.AITUDesk`) |
 | Ошибка или идея | [Issues](https://github.com/cyberbara01/aitudesk/issues), Telegram [@capybara205](https://t.me/capybara205) или [анонимная форма](https://forms.gle/LV7BYCqeveRyRm9YA) |
 | Оценить приложение | [Та же форма](https://forms.gle/LV7BYCqeveRyRm9YA): ваши данные не нужны, а без вашего фидбэка софт не будет расти |
 | Автор | [@cyberbara01](https://github.com/cyberbara01) |

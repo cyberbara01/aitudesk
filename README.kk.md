@@ -9,6 +9,7 @@
 Сағат, заряд пен желі, компьютер жүктемесі, жарлықтар, мерзімі бар жазбалар, сабақ кестесі, күнтізбе,<br>AITU картасы және өз суреттеріңіз тікелей тұсқағаздың үстінде тұрады.
 
 [![Нұсқа](https://img.shields.io/github/v/release/cyberbara01/aitudesk?label=%D0%BD%D2%B1%D1%81%D2%9B%D0%B0&color=0078D4)](https://github.com/cyberbara01/aitudesk/releases/latest)
+[![winget](https://img.shields.io/winget/v/cyberbara01.AITUDesk?label=winget&color=0078D4)](#орнату)
 [![Windows 11](https://img.shields.io/badge/Windows-11%2C_64--bit-0078D4)](#орнату)
 [![Қазақша, орысша және ағылшынша](https://img.shields.io/badge/%D1%82%D1%96%D0%BB%D0%B4%D0%B5%D1%80-%D2%9B%D0%B0%D0%B7%D0%B0%D2%9B%D1%88%D0%B0%2C_%D1%80%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%2C_English-0078D4)](README.ru.md)
 [![MIT лицензиясы](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-2EA043)](LICENSE)
@@ -16,6 +17,8 @@
 [![Әкімші құқықтарынсыз](https://img.shields.io/badge/%D3%99%D0%BA%D1%96%D0%BC%D1%88%D1%96_%D2%9B%D2%B1%D2%9B%D1%8B%D2%9B%D1%82%D0%B0%D1%80%D1%8B-%D2%9B%D0%B0%D0%B6%D0%B5%D1%82_%D0%B5%D0%BC%D0%B5%D1%81-2EA043)](#орнату)
 
 <a href="https://github.com/cyberbara01/aitudesk/releases/latest"><img src="https://img.shields.io/badge/Windows%2011%20%D2%AF%D1%88%D1%96%D0%BD%20%D0%B6%D2%AF%D0%BA%D1%82%D0%B5%D1%83-0078D4?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyBmaWxsPSIjZmZmZmZmIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTMgM2ExIDEgMCAxIDAtMiAwdjEyLjA5bC0zLjMtMy4zYTEgMSAwIDAgMC0xLjQgMS40Mmw1IDVhMSAxIDAgMCAwIDEuNCAwbDUtNWExIDEgMCAwIDAtMS40LTEuNDJMMTMgMTUuMXpNNSAyMGExIDEgMCAxIDAgMCAyaDE0YTEgMSAwIDEgMCAwLTJ6Ii8%2BPC9zdmc%2B" alt="Windows 11 үшін жүктеу"></a>
+
+немесе Терминалда: `winget install aitudesk`
 
 **Қазақша** · [Русский](README.ru.md) · [English](README.md)
 
@@ -108,6 +111,19 @@
 
 ## Орнату
 
+**winget арқылы**, Терминалда немесе PowerShell-де:
+
+```powershell
+winget install aitudesk
+```
+
+winget орнатқышты соңғы релизден жүктеп алады, оның SHA256 хешін тексереді де орнатады. Алғаш рет winget
+дереккөздерінің шарттарын қабылдауды сұрауы мүмкін: Y деп жауап беріңіз. Содан кейін AITU Desk-ті «Бастау»
+мәзірінен ашыңыз: қысқа нұсқаулығы бар баптаулар терезесі ашылады, ал жұмыс үстелінде виджеттер пайда болады.
+Жаңа нұсқа `winget upgrade aitudesk` командасымен орнатылады.
+
+**Немесе орнатқышпен:**
+
 1. [Соңғы релиз](https://github.com/cyberbara01/aitudesk/releases/latest) бетінен `AITU-Desk_<нұсқа>_x64-setup.exe` файлын жүктеп алып, іске қосыңыз.
 2. Windows SmartScreen ескертуін көрсетсе, «Қосымша ақпарат» (More info), содан кейін «Бәрібір іске қосу» (Run anyway)
    батырмасын басыңыз. Ескерту қолданбаға ақылы сертификатпен қол қойылмағандықтан шығады.
@@ -126,6 +142,8 @@ Windows 11, 64 бит керек. Интерфейс Windows-тағыдай қа
 ```powershell
 Get-FileHash ".\AITU-Desk_1.0.0_x64-setup.exe" -Algorithm SHA256
 ```
+
+winget бұл тексеруді өзі жасайды және тек дәл сол хеші бар файлды орнатады.
 
 GitHub файлды осы репозиторийден өзі жинағанын да растайды: дәл сол хеш
 [жинақ растауларының](https://github.com/cyberbara01/aitudesk/attestations) бетінде бар. Бұл жазуды жинақ кезінде
@@ -187,6 +205,8 @@ gh attestation verify ".\AITU-Desk_1.0.0_x64-setup.exe" --repo cyberbara01/aitud
 да өшіреді; онсыз олар қайта орнату үшін сақталады. Жоймас бұрын бәрін «Конфигтер» бөлімінде конфигке сақтауға
 болады. Жоймай-ақ қайта бастау үшін «Жалпы» бөлімінің төменгі жағындағы «Барлығын бастапқы күйге қайтару»
 батырмасы қолданбаны орнатылған кездегідей етеді.
+
+Немесе Терминалда: `winget uninstall aitudesk`.
 </details>
 
 ## Оған неге сенуге болады
@@ -258,7 +278,7 @@ AITU Desk-ті қайта ашыңыз. «Бағдарлама туралы» б
 
 | Не | Қайда |
 | --- | --- |
-| Жүктеу | [Соңғы релиз](https://github.com/cyberbara01/aitudesk/releases/latest) |
+| Жүктеу | [Соңғы релиз](https://github.com/cyberbara01/aitudesk/releases/latest) немесе `winget install aitudesk` (толық атауы `cyberbara01.AITUDesk`) |
 | Қате немесе идея | [Issues](https://github.com/cyberbara01/aitudesk/issues), Telegram [@capybara205](https://t.me/capybara205) немесе [анонимді пішін](https://forms.gle/LV7BYCqeveRyRm9YA) |
 | Қолданбаны бағалау | [Сол пішін](https://forms.gle/LV7BYCqeveRyRm9YA): деректеріңіз қажет емес, ал пікіріңізсіз бағдарлама дамымайды |
 | Автор | [@cyberbara01](https://github.com/cyberbara01) |

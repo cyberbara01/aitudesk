@@ -9,6 +9,7 @@
 A clock, battery and network, computer load, shortcuts, notes with deadlines, the class schedule, a calendar,<br>the AITU map and your own pictures lie right on the wallpaper.
 
 [![Version](https://img.shields.io/github/v/release/cyberbara01/aitudesk?label=version&color=0078D4)](https://github.com/cyberbara01/aitudesk/releases/latest)
+[![winget](https://img.shields.io/winget/v/cyberbara01.AITUDesk?label=winget&color=0078D4)](#installation)
 [![Windows 11](https://img.shields.io/badge/Windows-11%2C_64--bit-0078D4)](#installation)
 [![English, Russian and Kazakh](https://img.shields.io/badge/languages-English%2C_Russian%2C_Kazakh-0078D4)](README.ru.md)
 [![MIT license](https://img.shields.io/badge/license-MIT-2EA043)](LICENSE)
@@ -16,6 +17,8 @@ A clock, battery and network, computer load, shortcuts, notes with deadlines, th
 [![No admin rights](https://img.shields.io/badge/admin_rights-not_needed-2EA043)](#installation)
 
 <a href="https://github.com/cyberbara01/aitudesk/releases/latest"><img src="https://img.shields.io/badge/Download%20for%20Windows%2011-0078D4?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyBmaWxsPSIjZmZmZmZmIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTMgM2ExIDEgMCAxIDAtMiAwdjEyLjA5bC0zLjMtMy4zYTEgMSAwIDAgMC0xLjQgMS40Mmw1IDVhMSAxIDAgMCAwIDEuNCAwbDUtNWExIDEgMCAwIDAtMS40LTEuNDJMMTMgMTUuMXpNNSAyMGExIDEgMCAxIDAgMCAyaDE0YTEgMSAwIDEgMCAwLTJ6Ii8%2BPC9zdmc%2B" alt="Download for Windows 11"></a>
+
+or in Terminal: `winget install aitudesk`
 
 **English** · [Русский](README.ru.md) · [Қазақша](README.kk.md)
 
@@ -108,6 +111,19 @@ A clock, battery and network, computer load, shortcuts, notes with deadlines, th
 
 ## Installation
 
+**With winget**, in Terminal or PowerShell:
+
+```powershell
+winget install aitudesk
+```
+
+winget downloads the installer from the latest release, checks its SHA256 and installs it. The first time,
+winget may ask you to accept the terms of its sources: answer Y. Then open AITU Desk from the Start menu: the
+settings window opens with a short guide, and the widgets appear on the desktop. A new version comes with
+`winget upgrade aitudesk`.
+
+**Or with the installer:**
+
 1. Download `AITU-Desk_<version>_x64-setup.exe` from the [latest release](https://github.com/cyberbara01/aitudesk/releases/latest) and run it.
 2. If Windows shows “Windows protected your PC”, click “More info”, then “Run anyway”. The warning appears because
    the app is not signed with a paid certificate.
@@ -127,6 +143,8 @@ PowerShell:
 ```powershell
 Get-FileHash ".\AITU-Desk_1.0.0_x64-setup.exe" -Algorithm SHA256
 ```
+
+winget does this check by itself and installs only a file with the same hash.
 
 GitHub also confirms that it built the file itself from this repository: the same hash is on the
 [build attestations](https://github.com/cyberbara01/aitudesk/attestations) page. GitHub Actions makes that record
@@ -187,6 +205,8 @@ Settings → Apps → Installed apps → AITU Desk → Uninstall. The “Delete 
 without it they stay in case you install again. Before uninstalling you can save everything to a config in
 “Configs”. To start over without uninstalling, “Reset everything” at the bottom of “General” makes the app as it was
 right after installing.
+
+Or in Terminal: `winget uninstall aitudesk`.
 </details>
 
 ## Why you can trust it
@@ -258,7 +278,7 @@ Click the AITU Desk icon in the tray or start the app again from the Start menu:
 
 | What | Where |
 | --- | --- |
-| Download | [The latest release](https://github.com/cyberbara01/aitudesk/releases/latest) |
+| Download | [The latest release](https://github.com/cyberbara01/aitudesk/releases/latest) or `winget install aitudesk` (full name `cyberbara01.AITUDesk`) |
 | A bug or an idea | [Issues](https://github.com/cyberbara01/aitudesk/issues), Telegram [@capybara205](https://t.me/capybara205) or the [anonymous form](https://forms.gle/LV7BYCqeveRyRm9YA) |
 | Rate the app | [The same form](https://forms.gle/LV7BYCqeveRyRm9YA): we don't need your data, and without your feedback the app can't grow |
 | Author | [@cyberbara01](https://github.com/cyberbara01) |

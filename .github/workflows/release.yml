@@ -60,9 +60,9 @@ jobs:
           releaseName: "AITU Desk ${{ github.ref_name }}"
           releaseBody: |
             ${{ steps.notes.outputs.text }}
-            **English.** Download `AITU-Desk_*_x64-setup.exe` and run it. No administrator rights are needed: the app installs for your Windows account only.
+            **English.** Install it with winget, in Terminal or PowerShell: `winget install aitudesk`. A new version comes with `winget upgrade aitudesk`. Or download `AITU-Desk_*_x64-setup.exe` below and run it. No administrator rights are needed: the app installs for your Windows account only.
 
-            SmartScreen may warn about an unknown publisher: the app is not signed with a paid certificate. Click "More info", then "Run anyway". GitHub Actions built the installer from the sources of this tag, and the code is open in this repository.
+            If you run the downloaded installer, SmartScreen may warn about an unknown publisher: the app is not signed with a paid certificate. Click "More info", then "Run anyway". GitHub Actions built the installer from the sources of this tag, and the code is open in this repository.
 
             To check the file, compare it with `SHA256SUMS.txt`. In PowerShell: `Get-FileHash ".\AITU-Desk_<version>_x64-setup.exe" -Algorithm SHA256`, the value must match.
 
@@ -72,9 +72,9 @@ jobs:
 
             ---
 
-            **Русский.** Скачайте `AITU-Desk_*_x64-setup.exe` и запустите. Права администратора не нужны, приложение ставится только для вашей учётной записи.
+            **Русский.** Установите через winget, в терминале или PowerShell: `winget install aitudesk`. Новая версия ставится командой `winget upgrade aitudesk`. Или скачайте `AITU-Desk_*_x64-setup.exe` ниже и запустите. Права администратора не нужны, приложение ставится только для вашей учётной записи.
 
-            SmartScreen может предупредить о неизвестном издателе: приложение не подписано платным сертификатом. Нажмите «Подробнее», затем «Выполнить в любом случае». Установщик собран GitHub Actions из исходников этого тега, код открыт в этом репозитории.
+            Если запускаете скачанный установщик, SmartScreen может предупредить о неизвестном издателе: приложение не подписано платным сертификатом. Нажмите «Подробнее», затем «Выполнить в любом случае». Установщик собран GitHub Actions из исходников этого тега, код открыт в этом репозитории.
 
             Проверка файла: контрольные суммы лежат в `SHA256SUMS.txt`. В PowerShell: `Get-FileHash ".\AITU-Desk_<версия>_x64-setup.exe" -Algorithm SHA256`, значение должно совпасть.
 
@@ -84,9 +84,9 @@ jobs:
 
             ---
 
-            **Қазақша.** `AITU-Desk_*_x64-setup.exe` файлын жүктеп алып, іске қосыңыз. Әкімші құқықтары керек емес: қолданба тек сіздің Windows тіркелгіңізге орнатылады.
+            **Қазақша.** winget арқылы орнатыңыз, Терминалда немесе PowerShell-де: `winget install aitudesk`. Жаңа нұсқа `winget upgrade aitudesk` командасымен орнатылады. Немесе төмендегі `AITU-Desk_*_x64-setup.exe` файлын жүктеп алып, іске қосыңыз. Әкімші құқықтары керек емес: қолданба тек сіздің Windows тіркелгіңізге орнатылады.
 
-            SmartScreen белгісіз баспагер туралы ескертуі мүмкін: қолданбаға ақылы сертификатпен қол қойылмаған. «Қосымша ақпарат» (More info), содан кейін «Бәрібір іске қосу» (Run anyway) батырмасын басыңыз. Орнатқышты осы тегтің бастапқы кодынан GitHub Actions жинады, код осы репозиторийде ашық.
+            Жүктелген орнатқышты іске қосқанда SmartScreen белгісіз баспагер туралы ескертуі мүмкін: қолданбаға ақылы сертификатпен қол қойылмаған. «Қосымша ақпарат» (More info), содан кейін «Бәрібір іске қосу» (Run anyway) батырмасын басыңыз. Орнатқышты осы тегтің бастапқы кодынан GitHub Actions жинады, код осы репозиторийде ашық.
 
             Файлды тексеру: бақылау сомалары `SHA256SUMS.txt` ішінде. PowerShell-де: `Get-FileHash ".\AITU-Desk_<нұсқа>_x64-setup.exe" -Algorithm SHA256`, мәні сәйкес келуі керек.
 
