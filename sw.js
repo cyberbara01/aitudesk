@@ -1,7 +1,7 @@
 // Keeps the whole app on the phone, so it opens without internet. The names of the build's files carry their hash, so a
 // file once kept never changes; a new build is a new cache, fetched in the background and used from the next start.
-const VERSION = "e8cc02a97172";
-const FILES = ["./","assets/index-BB2QSjRO.js","assets/index-Due4WaXL.css","icons/180.png","icons/192.png","icons/512.png","icons/maskable-512.png","manifest.webmanifest"];
+const VERSION = "f41a35e01eef";
+const FILES = ["./","assets/index-BMoOo2fD.css","assets/index-nZP9V62A.js","icons/180.png","icons/192.png","icons/512.png","icons/maskable-512.png","manifest.webmanifest"];
 const CACHE = `aitudesk-${VERSION}`;
 
 self.addEventListener("install", (e) => {
