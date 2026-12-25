@@ -1,7 +1,7 @@
 // Keeps the whole app on the phone, so it opens without internet. The names of the build's files carry their hash, so a
 // file once kept never changes; a new build is a new cache, fetched in the background and used from the next start.
-const VERSION = "f41a35e01eef";
-const FILES = ["./","assets/index-BMoOo2fD.css","assets/index-nZP9V62A.js","icons/180.png","icons/192.png","icons/512.png","icons/maskable-512.png","manifest.webmanifest"];
+const VERSION = "14066ecc0da0";
+const FILES = ["./","assets/Settings-DNyU6xya.js","assets/index-BQ5eQm0S.css","assets/index-Ds7UKbkw.js","icons/180.png","icons/192.png","icons/512.png","icons/maskable-512.png","manifest.webmanifest"];
 const CACHE = `aitudesk-${VERSION}`;
 
 self.addEventListener("install", (e) => {
@@ -25,5 +25,14 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
   const wanted = e.request.mode === "navigate" ? new URL("./", self.registration.scope).href : e.request;
-  e.respondWith(caches.open(CACHE).then((c) => c.match(wanted, { ignoreSearch: true })).then((hit) => hit || fetch(e.request)));
+  e.respondWith(
+    caches.open(CACHE).then(async (cache) => {
+      const hit = await cache.match(wanted, { ignoreSearch: true });
+      if (hit) return hit;
+      // A font or the icons, left out of the list above: kept from the first time they are asked for.
+      const answer = await fetch(e.request);
+      if (answer.ok && url.pathname.includes("/assets/")) await cache.put(e.request, answer.clone()).catch(() => undefined);
+      return answer;
+    }),
+  );
 });
