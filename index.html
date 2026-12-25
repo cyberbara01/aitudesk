@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>AITU Desk</title>
+    <meta name="description" content="Карта корпуса C1, пары и заметки студента AITU. Работает без интернета." />
+    <meta name="theme-color" content="#F3F3F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121318" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="AITU Desk" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="./icons/192.png" />
+    <link rel="apple-touch-icon" href="./icons/180.png" />
+    <script>
+      // The language and the theme are known before anything is drawn (src/i18n/lang.ts reads the first).
+      try {
+        window.__AITUDESK_LANG__ = localStorage.getItem("aitudesk-lang") || undefined;
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="./assets/index-BB2QSjRO.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Due4WaXL.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
