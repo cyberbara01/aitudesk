@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru" data-only="launchers">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Ссылки</title>
+    <meta name="description" content="Виджеты студента AITU: карта корпуса C1, пары, заметки, ссылки. Работает без интернета." />
+    <meta name="theme-color" content="#F3F3F6" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ссылки" data-ru="Ссылки" data-en="Links" data-kk="Сілтемелер" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" type="image/png" href="../icons/links.png" />
+    <link rel="apple-touch-icon" href="../icons/links.png" />
+    <script>
+      // Known before anything is drawn: the language (as src/i18n/lang.ts finds it) and the colour of the page
+      // (phone/App.tsx).
+      (function () {
+        var only = document.documentElement.dataset.only;
+        var phone = (navigator.language || "").toLowerCase();
+        var lang = /^kk\b/.test(phone) ? "kk" : /^(ru|be|ky)\b/.test(phone) ? "ru" : "en";
+        var page = matchMedia("(prefers-color-scheme: dark)").matches ? "#202128" : "#F3F3F6";
+        try {
+          lang = localStorage.getItem("aitudesk-lang") || lang;
+          page = localStorage.getItem("aitudesk-page" + (only ? "-" + only : "")) || localStorage.getItem("aitudesk-page") || page;
+        } catch (e) {}
+        window.__AITUDESK_LANG__ = lang;
+        document.documentElement.style.background = page;
+        document.querySelector('meta[name="theme-color"]').content = page;
+        // The name under the icon: a widget's own page has it in three languages (phone/vite.config.ts).
+        var name = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+        if (name.dataset[lang]) document.title = name.content = name.dataset[lang];
+        // An iPhone puts the page on the Home Screen with the address it has now, the code in it included, unless a
+        // manifest names another one. Everywhere else the manifest is what makes the site an app.
+        var ua = navigator.userAgent;
+        if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return;
+        // The app is its own file and not the folder, which holds the widgets' pages as well: Android would open them in
+        // the app instead of installing them beside it. Said before the manifest, which is read for this address.
+        if (!only) history.replaceState(history.state, "", "index.html" + location.search + location.hash);
+        var link = document.createElement("link");
+        link.rel = "manifest";
+        link.href = "./manifest" + (only && lang !== "ru" ? "-" + lang : "") + ".webmanifest";
+        document.head.append(link);
+      })();
+    </script>
+    <script type="module" crossorigin src="../assets/index-DbspzpA-.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-BFHFbqBW.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

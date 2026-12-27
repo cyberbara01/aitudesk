@@ -1,0 +1,1 @@
+{"name":"Заметки","short_name":"Заметки","lang":"ru","id":"aitudesk-notes","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#202128","theme_color":"#202128","icons":[{"src":"../icons/notes.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"../icons/notes.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

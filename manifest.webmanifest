@@ -3,8 +3,8 @@
   "short_name": "AITU Desk",
   "description": "Виджеты студента AITU: карта корпуса C1, пары, заметки, ссылки",
   "id": "./",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "./index.html",
+  "scope": "./index.html",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#202128",
@@ -14,5 +14,5 @@
     { "src": "icons/512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
-  "shortcuts": [{ "name": "Карта", "url": "./?map", "icons": [{ "src": "icons/192.png", "sizes": "192x192" }] }]
+  "shortcuts": [{ "name": "Карта", "url": "./index.html?map", "icons": [{ "src": "icons/192.png", "sizes": "192x192" }] }]
 }

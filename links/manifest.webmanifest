@@ -1,0 +1,1 @@
+{"name":"Ссылки","short_name":"Ссылки","lang":"ru","id":"aitudesk-links","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#202128","theme_color":"#202128","icons":[{"src":"../icons/links.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"../icons/links.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

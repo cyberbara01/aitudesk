@@ -1,0 +1,1 @@
+{"name":"Сағат","short_name":"Сағат","lang":"kk","id":"aitudesk-clock","start_url":"./","scope":"./","display":"standalone","orientation":"any","background_color":"#202128","theme_color":"#202128","icons":[{"src":"../icons/clock.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"../icons/clock.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
