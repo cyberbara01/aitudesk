@@ -1,7 +1,7 @@
 // Keeps the whole app on the phone, so it opens without internet. The names of the build's files carry their hash, so a
 // file once kept never changes; a new build is a new cache, fetched in the background and used from the next start.
-const VERSION = "61ea8e3fe798";
-const FILES = ["./","assets/Settings-D3tkfwUB.js","assets/index-BAtE2yct.css","assets/index-BSmOgfTz.js","calendar/","calendar/manifest-en.webmanifest","calendar/manifest-kk.webmanifest","calendar/manifest.webmanifest","clock/","clock/manifest-en.webmanifest","clock/manifest-kk.webmanifest","clock/manifest.webmanifest","focus/","focus/manifest-en.webmanifest","focus/manifest-kk.webmanifest","focus/manifest.webmanifest","links/","links/manifest-en.webmanifest","links/manifest-kk.webmanifest","links/manifest.webmanifest","map/","map/manifest-en.webmanifest","map/manifest-kk.webmanifest","map/manifest.webmanifest","notes/","notes/manifest-en.webmanifest","notes/manifest-kk.webmanifest","notes/manifest.webmanifest","schedule/","schedule/manifest-en.webmanifest","schedule/manifest-kk.webmanifest","schedule/manifest.webmanifest","weather/","weather/manifest-en.webmanifest","weather/manifest-kk.webmanifest","weather/manifest.webmanifest","icons/180.png","icons/192.png","icons/512.png","icons/calendar.png","icons/clock.png","icons/focus.png","icons/links.png","icons/map.png","icons/maskable-512.png","icons/notes.png","icons/schedule.png","icons/weather.png","manifest.webmanifest","pictures/widgets-dark.webp","pictures/widgets.webp"];
+const VERSION = "d34d163a22fe";
+const FILES = ["./","assets/Settings-Bnp0HiZJ.js","assets/index-BAtE2yct.css","assets/index-CkaBdqSf.js","calendar/","calendar/manifest-en.webmanifest","calendar/manifest-kk.webmanifest","calendar/manifest.webmanifest","clock/","clock/manifest-en.webmanifest","clock/manifest-kk.webmanifest","clock/manifest.webmanifest","focus/","focus/manifest-en.webmanifest","focus/manifest-kk.webmanifest","focus/manifest.webmanifest","links/","links/manifest-en.webmanifest","links/manifest-kk.webmanifest","links/manifest.webmanifest","map/","map/manifest-en.webmanifest","map/manifest-kk.webmanifest","map/manifest.webmanifest","notes/","notes/manifest-en.webmanifest","notes/manifest-kk.webmanifest","notes/manifest.webmanifest","schedule/","schedule/manifest-en.webmanifest","schedule/manifest-kk.webmanifest","schedule/manifest.webmanifest","weather/","weather/manifest-en.webmanifest","weather/manifest-kk.webmanifest","weather/manifest.webmanifest","icons/180.png","icons/192.png","icons/512.png","icons/calendar.png","icons/clock.png","icons/focus.png","icons/links.png","icons/map.png","icons/maskable-512.png","icons/notes.png","icons/schedule.png","icons/weather.png","manifest.webmanifest","pictures/widgets-dark.webp","pictures/widgets.webp"];
 const CACHE = `aitudesk-${VERSION}`;
 const HOME = self.registration.scope;
 /** The folders with a page of their own: one for each widget (phone/vite.config.ts). */
@@ -13,7 +13,8 @@ self.addEventListener("install", (e) => {
     (async () => {
       const cache = await caches.open(CACHE);
       await cache.addAll(FILES.map((f) => new Request(f, { cache: "reload" })));
-      if ((await lost()).length > 0) await self.skipWaiting();
+      came = await withCode();
+      if (came.length > 0 || (await lost()).length > 0) await self.skipWaiting();
     })(),
   );
 });
@@ -21,7 +22,7 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     (async () => {
-      const again = await lost();
+      const again = came.length > 0 ? came : await lost();
       for (const k of await others()) await caches.delete(k);
       await self.clients.claim();
       // Another address, or a browser would only look for the place after the «#» on the page it has. Not waited for: the
@@ -32,6 +33,15 @@ self.addEventListener("activate", (e) => {
 });
 
 const others = async () => (await caches.keys()).filter((k) => k.startsWith("aitudesk-") && k !== CACHE);
+
+/** Safari's pages opened by a code (the address keeps it there, phone/start.ts) on a phone that has a build from before: they
+ * show the new one at once, for who comes with a code has only just come. Everywhere else a new build waits. */
+let came = [];
+async function withCode() {
+  if (!self.WindowClient?.prototype.navigate || (await others()).length === 0) return [];
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  return windows.filter((w) => w.url.startsWith(HOME) && /#[bn]./.test(w.url));
+}
 
 /** Windows left empty at a widget's address: a worker from before the widgets had pages gave them the app's own page, whose
  * files are not in that folder. */
