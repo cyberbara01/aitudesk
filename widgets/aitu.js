@@ -113,7 +113,9 @@ async function take(text, code, here) {
   const done = readJson(DONE) || {};
   writeJson(DONE, Object.fromEntries(data.notes.filter((n) => done[n.id]).map((n) => [n.id, done[n.id]])));
   await keepIcons();
-  await say(data.t.ready, data.t.readyText, data.t.ok);
+  // The widgets are on the screen already when newer data comes: no word on how to put them there.
+  if (SHOW === "install") await say(data.t.ready, data.t.readyText, data.t.ok);
+  else await say(data.t.updated || data.t.ready, "", data.t.ok);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1017,9 +1019,13 @@ async function build(id, family) {
 
 const show = { small: "presentSmall", medium: "presentMedium", large: "presentLarge" };
 
-if (SHOW === "install") {
+const onScreen = Boolean(config.runsInWidget || config.runsInAccessoryWidget);
+// The copied lines or «AITU Desk» chosen for a widget: the map, for a widget can show no question and no list.
+const id = SHOW in WIDGETS ? SHOW : onScreen ? "map" : "";
+
+if (id === "" && SHOW === "install") {
   await take(DATA, CODE, HERE);
-} else if (SHOW === "") {
+} else if (id === "") {
   const sent = args.queryParameters && args.queryParameters.data;
   const D = readJson("data.json");
   if (sent) {
@@ -1030,18 +1036,22 @@ if (SHOW === "install") {
     const ids = Object.keys(WIDGETS);
     const a = new Alert();
     a.title = "AITU Desk";
-    for (const id of ids) a.addAction(D.t.names[id]);
+    for (const one of ids) a.addAction(D.t.names[one]);
     a.addCancelAction(D.t.close);
     const at = await a.presentSheet();
     if (at >= 0) await (await build(ids[at], "medium")).presentMedium();
   } else await say("AITU Desk", "Open AITU Desk and copy the widgets again");
 } else {
+  if (SHOW === "install" && !readJson("data.json")) {
+    const data = unpack(DATA);
+    if (data) writeJson("data.json", data);
+  }
   const action = args.widgetAction;
   if (action && String(action.id).startsWith("done:")) toggleDone(String(action.id).slice(5), new Date());
   const family = config.widgetFamily || "medium";
   const known = family.startsWith("accessory") || show[family] ? family : "large";
-  const w = await build(SHOW, known);
-  if (config.runsInWidget || action) Script.setWidget(w);
+  const w = await build(id, known);
+  if (onScreen || action) Script.setWidget(w);
   else await w[show[known] || "presentMedium"]();
 }
 Script.complete();
