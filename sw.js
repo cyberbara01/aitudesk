@@ -13,6 +13,7 @@ self.addEventListener("install", (e) => {
     (async () => {
       const cache = await caches.open(CACHE);
       await cache.addAll(FILES.map((f) => new Request(f, { cache: "reload" })));
+      await self.skipWaiting();
       came = await withCode();
       if (came.length > 0 || (await lost()).length > 0) await self.skipWaiting();
     })(),
@@ -61,6 +62,8 @@ self.addEventListener("message", (e) => {
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== self.location.origin) return;
+  // The map as a site of its own (/c1/) is not a part of the app: the network answers for it.
+  if (/^c1(\/|$)/.test(url.pathname.slice(new URL(HOME).pathname.length))) return;
   const page = e.request.mode === "navigate" ? HOME + (folderOf(url.origin + url.pathname) ?? "") : null;
   // «…/map»: its files are named from inside the folder.
   if (page && page === `${url.origin}${url.pathname}/`) {
