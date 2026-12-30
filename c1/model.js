@@ -2,7 +2,7 @@
 const GZ = -3.2, TOP = 7.4, AREA = [-50, -40, 1024, 512];
 // What everything is made of. Under 8: floors, their light lies in the picture.
 const M = { ground: 0, hall: 1, room: 2, office: 3, big: 4, wc: 5, exit: 6, paint: 7, wall: 8, cut: 9, desk: 10, chair: 11, monitor: 12, board: 13, shelf: 14, stair: 15, slab: 16, solid: 17 };
-const FLOOR = (r) => r.kind === "wc" ? M.wc : r.kind === "exit" ? M.exit : /^(lib|din|hall|gym)$/.test(r.kind) ? M.big : /^[PKL]$/.test(r.kind) ? M.room : M.office;
+const FLOOR = (r) => r.staff ? M.wc : r.kind === "wc" ? M.wc : r.kind === "exit" ? M.exit : /^(lib|din|hall|gym)$/.test(r.kind) ? M.big : /^[PKL]$/.test(r.kind) ? M.room : M.office;
 function tri(p) { // ears
   const n = p.length, V = [...Array(n).keys()], s = Math.sign(area(p)), out = []; let g = 0;
   const cr = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -19,7 +19,7 @@ function build(st) {
   const long = (a, b, d, e, n, m, r, step) => { const k = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let i = 0; i < k; i++) quad(lerp(a, b, i / k), lerp(a, b, (i + 1) / k), lerp(e, d, (i + 1) / k), lerp(e, d, i / k), n, m, r); };
   const side = (a, b, zs, n, m, r) => { for (let i = 0; i + 1 < zs.length; i++) long(up(a, zs[i]), up(b, zs[i]), up(b, zs[i + 1]), up(a, zs[i + 1]), [n[0], n[1], 0], m, r, 4); };
   const flat = (p, z, m, r) => { for (const q of tri(p)) push([q[0], q[1], z], [0, 0, 1], m, r); };
-  const box = (k, z0, z1, m, r) => { const mx = (k[0][0] + k[2][0]) / 2, my = (k[0][1] + k[2][1]) / 2; for (let i = 0; i < 4; i++) { const a = k[i], b = k[(i + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l, 0]; if (n[0] * ((a[0] + b[0]) / 2 - mx) + n[1] * ((a[1] + b[1]) / 2 - my) < 0) n = [-n[0], -n[1], 0]; quad(up(a, z0), up(b, z0), up(b, z1), up(a, z1), n, m, r); } quad(up(k[0], z1), up(k[1], z1), up(k[2], z1), up(k[3], z1), [0, 0, 1], m, r); };
+  const box = (k, z0, z1, m, r) => { const h = k.length / 2, mx = (k[0][0] + k[h][0]) / 2, my = (k[0][1] + k[h][1]) / 2; for (let i = 0; i < k.length; i++) { const a = k[i], b = k[(i + 1) % k.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; let n = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l, 0]; if (n[0] * ((a[0] + b[0]) / 2 - mx) + n[1] * ((a[1] + b[1]) / 2 - my) < 0) n = [-n[0], -n[1], 0]; quad(up(a, z0), up(b, z0), up(b, z1), up(a, z1), n, m, r); } if (k.length === 4) quad(up(k[0], z1), up(k[1], z1), up(k[2], z1), up(k[3], z1), [0, 0, 1], m, r); else for (const q of tri(k)) push([q[0], q[1], z1], [0, 0, 1], m, r); };
   const [X, Y, w, h] = AREA; for (const p of [[X, Y], [X + w, Y], [X + w, Y + h], [X, Y], [X + w, Y + h], [X, Y + h]]) push(up(p, GZ), [0, 0, 1], M.ground, 0);
   flat(EDGE, 0, M.hall, 0); ROOMS.forEach((r, i) => flat(r.inn, .12, FLOOR(r), i + 1)); for (const p of st.hole) flat(inset(p, .5), .06, M.exit, 254); for (const k of st.paint) flat(k, .16, M.paint, 255); const floors = v.length / 8;
   const sg = Math.sign(area(EDGE)), body = inset(EDGE, .4); EDGE.forEach((a, i) => { const j = (i + 1) % EDGE.length, b = EDGE[j], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; side(a, b, [GZ, .5], [(b[1] - a[1]) / l * sg, -(b[0] - a[0]) / l * sg], M.slab, 0); quad(up(a, .5), up(b, .5), up(body[j], .5), up(body[i], .5), [0, 0, 1], M.slab, 0); });
