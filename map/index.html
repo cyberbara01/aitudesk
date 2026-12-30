@@ -4,8 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Карта</title>
-    <meta name="description" content="Виджеты студента AITU: карта корпуса C1, пары, заметки, ссылки. Работает без интернета." />
-    <meta name="theme-color" content="#F3F3F6" />
+    <meta name="description" content="Расписание и карта корпуса C1 для студентов AITU. Работает без интернета." />
+    <meta name="theme-color" content="#EEF0F3" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Карта" data-ru="Карта" data-en="Map" data-kk="Карта" />
@@ -13,16 +13,15 @@
     <link rel="icon" type="image/png" href="../icons/map.png" />
     <link rel="apple-touch-icon" href="../icons/map.png" />
     <script>
-      // Known before anything is drawn: the language (as src/i18n/lang.ts finds it) and the colour of the page
-      // (phone/App.tsx).
+      // Known before anything is drawn: the language (as src/i18n/lang.ts finds it) and the colour of the page.
       (function () {
         var only = document.documentElement.dataset.only;
         var phone = (navigator.language || "").toLowerCase();
         var lang = /^kk\b/.test(phone) ? "kk" : /^(ru|be|ky)\b/.test(phone) ? "ru" : "en";
-        var page = matchMedia("(prefers-color-scheme: dark)").matches ? "#202128" : "#F3F3F6";
+        // One look, light or dark as the phone is (phone/look.ts).
+        var page = matchMedia("(prefers-color-scheme: dark)").matches ? "#101216" : "#EEF0F3";
         try {
           lang = localStorage.getItem("aitudesk-lang") || lang;
-          page = localStorage.getItem("aitudesk-page" + (only ? "-" + only : "")) || localStorage.getItem("aitudesk-page") || page;
         } catch (e) {}
         window.__AITUDESK_LANG__ = lang;
         document.documentElement.style.background = page;
@@ -43,8 +42,8 @@
         document.head.append(link);
       })();
     </script>
-    <script type="module" crossorigin src="../assets/index-CXKOX6b2.js"></script>
-    <link rel="stylesheet" crossorigin href="../assets/index-CM-PXp3V.css">
+    <script type="module" crossorigin src="../assets/index-DcuaDoiQ.js"></script>
+    <link rel="stylesheet" crossorigin href="../assets/index-Dc7qPy8i.css">
   </head>
   <body>
     <div id="root"></div>

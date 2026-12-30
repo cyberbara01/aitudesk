@@ -1,7 +1,7 @@
 // Keeps the whole app on the phone, so it opens without internet. The names of the build's files carry their hash, so a
 // file once kept never changes; a new build is a new cache, fetched in the background and used from the next start.
-const VERSION = "2bad4c8be9ce";
-const FILES = ["./","assets/Settings-DSPT6vgD.js","assets/index-CM-PXp3V.css","assets/index-CXKOX6b2.js","map/","map/manifest-en.webmanifest","map/manifest-kk.webmanifest","map/manifest.webmanifest","schedule/","schedule/manifest-en.webmanifest","schedule/manifest-kk.webmanifest","schedule/manifest.webmanifest","icons/180.png","icons/192.png","icons/512.png","icons/map.png","icons/maskable-512.png","icons/schedule.png","manifest.webmanifest"];
+const VERSION = "982fe0c1ac94";
+const FILES = ["./","assets/Settings-B2IO_VSp.js","assets/index-Dc7qPy8i.css","assets/index-DcuaDoiQ.js","map/","map/manifest-en.webmanifest","map/manifest-kk.webmanifest","map/manifest.webmanifest","schedule/","schedule/manifest-en.webmanifest","schedule/manifest-kk.webmanifest","schedule/manifest.webmanifest","icons/180.png","icons/192.png","icons/512.png","icons/map.png","icons/maskable-512.png","icons/schedule.png","manifest.webmanifest"];
 const CACHE = `aitudesk-${VERSION}`;
 const HOME = self.registration.scope;
 /** The folders with a page of their own: one for each widget (phone/vite.config.ts). */
@@ -13,7 +13,6 @@ self.addEventListener("install", (e) => {
     (async () => {
       const cache = await caches.open(CACHE);
       await cache.addAll(FILES.map((f) => new Request(f, { cache: "reload" })));
-      await self.skipWaiting();
       came = await withCode();
       if (came.length > 0 || (await lost()).length > 0) await self.skipWaiting();
     })(),

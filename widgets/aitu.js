@@ -182,18 +182,27 @@ function plan(D, now) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Look: the colours and the letters of iOS's own widgets, light and dark
+// Look: that of the app (phone/phone.css). Ink on a quiet ground, the letters of iOS's own widgets, light and dark, and one
+// colour that always means the same: your class is here. Nothing is written on that colour alone: on a tinted Home Screen iOS
+// keeps only how strong each part is.
 // ---------------------------------------------------------------------------------------------
 
 const both = (light, dark, alpha) => Color.dynamic(new Color(light, alpha === undefined ? 1 : alpha), new Color(dark, alpha === undefined ? 1 : alpha));
-const BACK = both("#FFFFFF", "#1C1C1E");
-const INK = both("#000000", "#FFFFFF");
-const SOFT = both("#636366", "#A1A1A6");
-const RED = both("#D70015", "#FF6961");
-const FILL = both("#787880", "#787880", 0.18);
+const BACK = both("#FFFFFF", "#15171C");
+const INK = both("#101B3A", "#FFFFFF");
+const SOFT = both("#515A72", "#C3C8D3");
+const RED = both("#C2182B", "#FF7F76");
+const FILL = both("#6B7690", "#8C96AA", 0.18);
 /** The chosen part of a segmented control. */
-const RAISED = both("#FFFFFF", "#636366");
-const inkOf = (pair, alpha) => both(pair[0], pair[1], alpha);
+const CHOSEN = Color.dynamic(new Color("#FFFFFF", 0.9), new Color("#AEB6C6", 0.4));
+/**
+ * The plan is one picture for light and dark, so its tones are thin layers: over white they come out pale, over black deep.
+ * Rooms by the letter of their number, as on the map of the app; orange is only the room of the class.
+ */
+const HALL = new Color("#4B5F82", 0.2);
+const TONES = { P: new Color("#5FA0FF", 0.38), K: new Color("#46BE8C", 0.38), L: new Color("#9678FA", 0.38), food: new Color("#FFA028", 0.34), "": new Color("#FFFFFF", 0.07) };
+const WALL = new Color("#FFFFFF", 0.62);
+const LIT = new Color("#F76C16");
 const semi = (size) => Font.semiboldSystemFont(size);
 const plain = (size) => Font.systemFont(size);
 
@@ -270,13 +279,6 @@ function line(stack, value, font, color, lines, scale) {
   return t;
 }
 
-function dot(stack, color, size) {
-  const d = stack.addStack();
-  d.size = new Size(size, size);
-  d.cornerRadius = size / 2;
-  d.backgroundColor = color;
-}
-
 /** A title over a few lines, in letters small enough for its longest word: iOS would break that anywhere, without a hyphen. */
 function title(stack, value, size, lines, width) {
   const words = String(value).split(/[\s-]+/);
@@ -287,7 +289,7 @@ function title(stack, value, size, lines, width) {
 
 /** Nothing to show: the widget's name, why, and what to do about it. */
 function nothing(w, D, id, value, hint) {
-  line(w, D.t.names[id], semi(13), inkOf(D.accent));
+  line(w, D.t.names[id], semi(13), SOFT);
   w.addSpacer();
   line(w, value, semi(15), hint ? INK : SOFT, 4, 0.8);
   if (!hint) return;
@@ -301,36 +303,48 @@ const dateText = (D, d, short) => `${d.getDate()} ${(short ? D.t.monthsShort : D
 // «Расписание»
 // ---------------------------------------------------------------------------------------------
 
-/** The class shown first: when, what, and at the bottom where, the largest, since that is what one looks for. */
-function mainClass(stack, main, width, big, lines) {
-  line(stack, main.label, semi(13), inkOf(main.lesson.ink));
-  stack.addSpacer(2);
-  title(stack, main.lesson.title, big ? 17 : 16, lines || (big ? 3 : 2), width);
+/**
+ * The class shown first, `W` by `H`: when, what and where, and under the words the plan around its room, up to the edges.
+ * Without a place on the plan the room stands at the bottom, large. `bare`: the stack has the ground of the plan itself.
+ */
+function mainClass(stack, main, W, H, bare) {
+  const { lesson } = main;
+  const width = W - 28;
+  const words = column(stack);
+  words.setPadding(14, 16, lesson.floor ? 0 : 14, 12);
+  line(words, whenOf(main), semi(13), SOFT, 1, 0.7);
+  words.addSpacer(2);
+  title(words, lesson.title, 16, lesson.floor ? 2 : 3, width);
+  if (!lesson.floor) {
+    words.addSpacer();
+    if (lesson.room) line(words, lesson.room, semi(20), INK, 1, 0.6);
+    return;
+  }
+  words.addSpacer(2);
+  line(words, lesson.room, semi(15), INK, 1, 0.7);
+  const two = /[\s-]/.test(lesson.title) && lesson.title.length * 16 * 0.62 > width;
   stack.addSpacer();
-  if (main.lesson.room) line(stack, main.lesson.room, semi(big ? 22 : 20), INK, 1, 0.6);
-  line(stack, main.lesson.time, plain(13), SOFT, 1, 0.8);
+  planPicture(stack, placeNear(lesson), W, H - (two ? 100 : 80), 1.15, bare);
 }
+
+/** «Сейчас, до 11:20», «Далее, 13:00», «Завтра, 09:00». */
+const whenOf = ({ lesson, state, label }) => `${label}, ${state === "now" ? lesson.until : lesson.start}`;
 
 /** `narrow`: in half of the medium widget. */
 function classRow(stack, { lesson, state }, D, narrow) {
-  const size = narrow ? 13 : 14;
+  const size = narrow ? 13 : 15;
+  const on = state === "now";
   const r = row(stack);
-  const when = column(r, narrow ? 41 : 44);
-  line(when, lesson.start, semi(size), state === "now" ? inkOf(lesson.ink) : INK, 1, 0.8);
-  line(when, lesson.end, plain(12), SOFT, 1, 0.8);
+  const when = column(r, narrow ? 41 : 48);
+  line(when, lesson.start, semi(size), INK, 1, 0.8);
+  line(when, lesson.end, plain(size - 1), SOFT, 1, 0.8);
   r.addSpacer(narrow ? 2 : 8);
   const what = column(r);
-  const head = row(what);
-  const mark = narrow ? 7 : 8;
-  dot(head, inkOf(lesson.ink), mark);
-  head.addSpacer(narrow ? 5 : 6);
-  text(head, lesson.title, semi(size), INK, 1, narrow ? 0.8 : 0.9);
-  head.addSpacer();
+  line(what, lesson.title, semi(size), INK, 1, narrow ? 0.75 : 0.85);
   const under = row(what);
-  under.addSpacer(mark + (narrow ? 5 : 6));
-  text(under, lesson.room || D.t.noRoom, plain(size - 1), SOFT, 1);
+  text(under, lesson.room || D.t.noRoom, on && lesson.room ? semi(size - 1) : plain(size - 1), on ? INK : SOFT, 1, 0.85);
   under.addSpacer();
-  if (state === "now") text(under, D.t.now, semi(12), inkOf(lesson.ink), 1);
+  if (on) text(under, D.t.now, semi(size - 1), INK, 1);
 }
 
 /** As many of the classes as fit into `room` points; what is left of them. */
@@ -355,7 +369,7 @@ function segments(stack, items, width, height) {
     b.size = new Size(width, height);
     b.cornerRadius = 7;
     b.centerAlignContent();
-    if (on) b.backgroundColor = RAISED;
+    if (on) b.backgroundColor = CHOSEN;
     b.setAction(name, { id: see(change) });
     b.addSpacer();
     text(b, label, semi(14), INK);
@@ -375,14 +389,23 @@ function schedule(w, D, family, now) {
   const p = plan(D, now);
   refresh = p.refresh;
   if (!p.main) return nothing(w, D, "schedule", D.t.noClasses, D.t.addClasses);
-  if (family === "small") return mainClass(w, p.main, sizeOf(family).w - 32, false);
+  const { w: W, h: H } = sizeOf(family);
+  if (family === "small") {
+    w.setPadding(0, 0, 0, 0);
+    return mainClass(w, p.main, W, H);
+  }
   if (family === "medium") {
+    w.setPadding(0, 0, 0, 0);
     const r = w.addStack();
     r.layoutHorizontally();
-    const width = Math.round((sizeOf(family).w - 32) * 0.4);
-    mainClass(column(r, width), p.main, width, true, 3);
-    r.addSpacer(16);
+    const side = Math.round(W * 0.42);
+    const left = column(r);
+    left.size = new Size(side, H);
+    if (p.main.lesson.floor) left.backgroundColor = HALL;
+    mainClass(left, p.main, side, H, true);
     const list = column(r);
+    list.size = new Size(W - side, H);
+    list.setPadding(14, 14, 14, 14);
     // After the class at the left: what is left of its day, else the next day.
     const [day, later] = p.days;
     const rest = day.items.filter((x) => x.lesson !== p.main.lesson);
@@ -396,7 +419,7 @@ function schedule(w, D, family, now) {
       line(list, group.title, semi(13), SOFT);
       list.addSpacer(6);
     }
-    const room = Math.max(1, Math.floor((sizeOf(family).h - 32 - (group.title ? 22 : 0) + 8) / 41));
+    const room = Math.max(1, Math.floor((H - 28 - (group.title ? 22 : 0) + 8) / 41));
     group.items.slice(0, room).forEach((x, i) => {
       if (i > 0) list.addSpacer(8);
       classRow(list, x, D, true);
@@ -407,8 +430,8 @@ function schedule(w, D, family, now) {
   const today = isoWeekday(now);
   const day = chosen("day", now);
   const date = day ? addDays(now, (day - today + 7) % 7) : now;
-  line(w, D.t.weekdays[(day || today) - 1], semi(13), inkOf(D.accent));
-  line(w, dateText(D, date), Font.boldSystemFont(24), INK);
+  line(w, D.t.weekdays[(day || today) - 1], Font.boldSystemFont(24), INK, 1, 0.7);
+  line(w, dateText(D, date), plain(14), SOFT);
   w.addSpacer(10);
   dayButtons(w, D, day || (p.days[0].title === D.t.today ? today : 0));
   w.addSpacer(12);
@@ -442,7 +465,7 @@ function schedule(w, D, family, now) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// «Карта»: the plan in one colour, the room of the class in full strength
+// «Карта»: the plan in the tones of the app's map, the room of the class orange
 // ---------------------------------------------------------------------------------------------
 
 /** The letters of a room typed in Russian («С1.2.223К») as Latin ones, without spaces. */
@@ -482,65 +505,119 @@ function boxOf(shapes) {
   return b;
 }
 
-/**
- * The plan of `floor` around `codes`, `scale` points to a unit of the drawing: how strong each part is and no colour, so
- * the widget tints it and it is right in light and in dark.
- */
-function drawPlan(floor, codes, w, h, scale) {
+/** The corners of a room, without those that lie on one another and the lines that lead to a point and back. */
+function corners(p) {
+  const all = [];
+  for (let i = 0; i < p.length; i += 2) all.push([p[i], p[i + 1]]);
+  const same = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1;
+  for (let i = 0; i < all.length && all.length > 3; i += 1) {
+    const n = all.length;
+    if (same(all[i], all[(i + 1) % n])) all.splice(i, 1);
+    else if (same(all[(i + n - 1) % n], all[(i + 1) % n])) all.splice(i, 1);
+    else continue;
+    i = -1;
+  }
+  return all;
+}
+
+const toneOf = (code) => TONES[(/\d{3}([PKL])$/.exec(nameOf(code)) || [])[1] || { DININGHALL: "food", ASSEMBLYHALL: "L", LIBRARY: "L" }[nameOf(code)] || ""];
+
+/** The mark over the room, its lower tip at `x`, `y`. */
+function drop(ctx, x, y, k) {
+  // Drawn in a frame of 30 by 38, larger about the middle of its head for the white edge.
+  const shape = (color, by) => {
+    const at = (a, b) => new Point(x + (a - 15) * by * k, y + (15 + (b - 15) * by - 37.5) * k);
+    const round = (r) => {
+      const o = at(15 - r, 15 - r);
+      return new Rect(o.x, o.y, 2 * r * by * k, 2 * r * by * k);
+    };
+    ctx.setFillColor(color);
+    ctx.fillEllipse(round(14.5));
+    if (by < 1) return;
+    const tail = new Path();
+    tail.move(at(6.4, 26.7));
+    tail.addCurve(at(12.6, 35), at(9.6, 29.4), at(11.2, 31.8));
+    tail.addQuadCurve(at(17.4, 35), at(15, 40));
+    tail.addCurve(at(23.6, 26.7), at(18.8, 31.8), at(20.4, 29.4));
+    tail.closeSubpath();
+    ctx.addPath(tail);
+    ctx.fillPath();
+  };
+  shape(Color.white(), 1.17);
+  shape(LIT, 1);
+  shape(Color.white(), 0.37);
+}
+
+/** The plan of `floor` around `codes`, `scale` points to a unit of the drawing: the picture, and the numbers apart from it,
+ * because their colour changes with light and dark. */
+function drawPlan(floor, codes, w, h, scale, bare) {
   const rooms = PLAN.floors[floor];
   const wanted = rooms.filter((r) => codes.includes(r[0]));
   const all = boxOf([PLAN.edge]);
   const at = boxOf(wanted.length > 0 ? wanted.flatMap((r) => r[1]) : [PLAN.edge]);
+  const near = scale > 0.7;
   // The room in the middle, but never much of nothing beside the building.
   const place = (mid, size, from, to) => {
     const need = size / scale;
     return to - from <= need ? (from + to - need) / 2 : Math.max(from - 12, Math.min(to + 12 - need, mid - need / 2));
   };
   const x0 = place((at[0] + at[2]) / 2, w, all[0], all[2]);
-  const y0 = place((at[1] + at[3]) / 2, h, all[1], all[3]);
-  const ctx = new DrawContext();
-  ctx.size = new Size(w, h);
-  ctx.opaque = false;
-  ctx.respectScreenScale = true;
-  const strong = (alpha) => new Color("#000000", alpha);
-  const shape = (p) => {
-    const path = new Path();
-    path.move(new Point((p[0] - x0) * scale, (p[1] - y0) * scale));
-    for (let i = 2; i < p.length; i += 2) path.addLine(new Point((p[i] - x0) * scale, (p[i + 1] - y0) * scale));
+  // Over the room there is its mark.
+  const y0 = place((at[1] + at[3]) / 2 - (near ? 9 / scale : 0), h, all[1], all[3]);
+  const [ctx, ink] = [0, 1].map(() => {
+    const c = new DrawContext();
+    c.size = new Size(w, h);
+    c.opaque = false;
+    c.respectScreenScale = true;
+    return c;
+  });
+  const spot = ([x, y]) => new Point((x - x0) * scale, (y - y0) * scale);
+  const trace = (path, points) => {
+    points.forEach((p, i) => path[i === 0 ? "move" : "addLine"](spot(p)));
     path.closeSubpath();
-    return path;
   };
-  const fill = (p, alpha) => {
-    ctx.addPath(shape(p));
-    ctx.setFillColor(strong(alpha));
+  const fill = (points, color) => {
+    const path = new Path();
+    trace(path, points);
+    ctx.addPath(path);
+    ctx.setFillColor(color);
     ctx.fillPath();
   };
-  const edge = (p, alpha, width) => {
-    ctx.addPath(shape(p));
-    ctx.setStrokeColor(strong(alpha));
-    ctx.setLineWidth(width);
-    ctx.strokePath();
-  };
-  fill(PLAN.edge, 0.1);
+  if (!bare) fill(corners(PLAN.edge), HALL);
+  const tips = (near ? wanted : []).map((r) => {
+    const b = boxOf(r[1]);
+    return spot([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]);
+  });
   const size = Math.max(7, Math.min(11, 7.5 * scale));
-  ctx.setTextAlignedCenter();
-  ctx.setFont(Font.mediumSystemFont(size));
+  ink.setTextAlignedCenter();
+  ink.setTextColor(Color.white());
+  // All the walls are one line, so that none is drawn twice.
+  const walls = new Path();
   for (const r of rooms) {
     const b = boxOf(r[1]);
     if ((b[2] - x0) * scale < 0 || (b[0] - x0) * scale > w || (b[3] - y0) * scale < 0 || (b[1] - y0) * scale > h) continue;
     const lit = wanted.includes(r);
     for (const p of r[1]) {
-      fill(p, lit ? 1 : 0.1);
-      if (!lit) edge(p, 0.35, scale < 0.7 ? 0.5 : 0.75);
+      const shape = corners(p);
+      fill(shape, lit ? LIT : toneOf(r[0]));
+      trace(walls, shape);
     }
-    // On the whole floor the numbers would only be a jumble.
-    const code = scale < 0.7 || lit ? "" : shortCode(r[0]);
+    // On the whole floor the numbers would only be a jumble, and the lit room has the mark.
+    const code = near && !lit ? shortCode(r[0]) : "";
     const bw = (b[2] - b[0]) * scale;
-    if (!code || bw < code.length * size * 0.58 || (b[3] - b[1]) * scale < size * 1.2) continue;
-    ctx.setTextColor(strong(0.75));
-    ctx.drawTextInRect(code, new Rect((b[0] - x0) * scale - 10, ((b[1] + b[3]) / 2 - y0) * scale - size * 0.62, bw + 20, size * 1.4));
+    const fits = Math.min(size, (bw - 5) / (code.length * 0.62), ((b[3] - b[1]) * scale) / 1.2);
+    if (!code || fits < size * 0.85) continue;
+    const [x, y] = [((b[0] + b[2]) / 2 - x0) * scale, ((b[1] + b[3]) / 2 - y0) * scale];
+    if (tips.some((t) => Math.abs(t.x - x) < 22 && y > t.y - 28 && y < t.y + 8)) continue;
+    ink.setFont(semi(fits));
+    ink.drawTextInRect(code, new Rect(x - bw / 2 - 10, y - fits * 0.62, bw + 20, fits * 1.4));
   }
-  return ctx.getImage();
+  ctx.addPath(walls);
+  ctx.setStrokeColor(WALL);
+  ctx.setLineWidth(near ? 1.3 : 0.6);
+  ctx.strokePath();
+  for (const tip of tips) drop(ctx, tip.x, tip.y + 3, 0.66);
+  return { picture: ctx.getImage(), numbers: near ? ink.getImage() : null };
 }
 
 /** «1 2 3»: the whole of a floor for half an hour, then the room of the next class again. */
@@ -563,27 +640,37 @@ function placeOf(D, p, floors, now) {
   const asked = floors ? chosen("floor", now) : 0;
   const floor = asked || own;
   const codes = at && at.floor === floor ? at.codes : [];
-  // Rooms too far apart for one piece of the plan: the whole floor.
-  const box = codes.length > 0 && boxOf(PLAN.floors[floor].filter((r) => codes.includes(r[0])).flatMap((r) => r[1]));
-  const near = Boolean(!asked && box && box[2] - box[0] < 120);
-  return { fixed, lesson, at, lost, own, floor, codes, near, tint: inkOf(lesson ? lesson.ink : D.accent) };
+  return { fixed, lesson, at, lost, own, floor, codes, near: !asked && oneSpot(floor, codes) };
 }
 
-function planPicture(stack, { floor, codes, tint }, width, height, scale) {
-  const i = stack.addImage(drawPlan(floor, codes, width, height, scale));
+/** Whether the rooms are near enough to each other for one piece of the plan. */
+function oneSpot(floor, codes) {
+  const box = codes.length > 0 && boxOf(PLAN.floors[floor].filter((r) => codes.includes(r[0])).flatMap((r) => r[1]));
+  return Boolean(box && box[2] - box[0] < 120);
+}
+/** The room of a class: the first of them when they are far apart, for a picture with no room for the whole floor. */
+const placeNear = ({ floor, codes }) => ({ floor, codes: oneSpot(floor, codes) ? codes : codes.slice(0, 1), near: true });
+
+function planPicture(stack, { floor, codes }, width, height, scale, bare) {
+  const { picture, numbers } = drawPlan(floor, codes, width, height, scale, bare);
+  const s = stack.addStack();
+  s.size = new Size(width, height);
+  s.backgroundImage = picture;
+  if (!numbers) return void s.addSpacer();
+  const i = s.addImage(numbers);
   i.imageSize = new Size(width, height);
-  i.tintColor = tint;
+  i.tintColor = INK;
 }
 
 function map(w, D, family, now) {
   const p = plan(D, now);
   refresh = p.refresh;
   const place = placeOf(D, p, family !== "small", now);
-  const { fixed, lesson, at, lost, own, floor, near, tint } = place;
+  const { fixed, lesson, at, lost, own, floor, near } = place;
   const { w: W, h: H } = sizeOf(family);
   const picture = (stack, width, height, scale) => planPicture(stack, place, width, height, scale);
   const room = fixed ? fixed.name : lesson ? lesson.room || D.t.noRoom : D.t.floors[floor];
-  const when = lesson ? `${p.main.label}, ${p.main.state === "now" ? lesson.until : lesson.start}` : at ? D.t.floors[floor] : "";
+  const when = lesson ? whenOf(p.main) : at ? D.t.floors[floor] : "";
   w.setPadding(0, 0, 0, 0);
   if (family === "small") {
     picture(w, W, H - 54, near ? 1.05 : (W - 20) / PLAN_W);
@@ -600,13 +687,13 @@ function map(w, D, family, now) {
     const words = column(r, side);
     words.setPadding(16, 16, 16, 8);
     if (floor === own && (lesson || at)) {
-      if (lesson) line(words, lost ? D.t.notOnPlan : when, semi(13), tint, 1, 0.75);
+      if (lesson) line(words, lost ? D.t.notOnPlan : when, semi(13), SOFT, 1, 0.75);
       line(words, room, semi(20), INK, 1, 0.55);
       if (lesson) line(words, lesson.title, plain(13), SOFT, 1, 0.8);
       words.addSpacer();
       line(words, D.t.floors[floor], plain(12), SOFT);
     } else {
-      line(words, D.t.names.map, semi(13), tint);
+      line(words, D.t.names.map, semi(13), SOFT);
       words.addSpacer();
       line(words, D.t.floors[floor], semi(20), INK, 1, 0.55);
     }
@@ -620,7 +707,7 @@ function map(w, D, family, now) {
   const head = row(w);
   head.setPadding(16, 16, 8, 16);
   const names = column(head);
-  line(names, mine && lesson ? (lost ? D.t.notOnPlan : when) : D.t.names.map, semi(13), tint, 1, 0.8);
+  line(names, mine && lesson ? (lost ? D.t.notOnPlan : when) : D.t.names.map, semi(13), SOFT, 1, 0.8);
   line(names, mine ? room : D.t.floors[floor], Font.boldSystemFont(24), INK, 1, 0.6);
   if (mine && lesson) line(names, lesson.title, plain(14), SOFT);
   head.addSpacer(8);
@@ -658,7 +745,7 @@ function agenda(stack, D, p, height, narrow) {
     if (i > 0) stack.addSpacer(8);
     const fits = Math.floor((room - head + 6) / step);
     const r = row(stack);
-    text(r, day.title, semi(13), i === 0 ? inkOf(D.accent) : SOFT);
+    text(r, day.title, semi(13), SOFT);
     r.addSpacer();
     if (day.items.length > fits) text(r, `+${day.items.length - fits}`, semi(12), SOFT);
     stack.addSpacer(narrow ? 4 : 6);
