@@ -1,6 +1,6 @@
 /* One flat ground, three sizes of type (15, 17, 28), glass only for what lies over the map. */
 :root{color-scheme:light dark;--bg:#E6EAF1;--ink:#17181B;--soft:#5B606B;--glass:rgba(255,255,255,.6);--edge:#fff;--rim:rgba(24,40,84,.13);--fill:rgba(23,24,27,.07);--on:#17181B;--onink:#fff;--blue:#365EBA;--orange:#F76C16;--sh:0 6px 24px rgba(28,34,54,.13);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root{--bg:#15171C;--ink:#fff;--soft:#A3A8B5;--glass:rgba(74,80,97,.5);--edge:rgba(255,255,255,.34);--rim:rgba(255,255,255,.13);--fill:rgba(255,255,255,.1);--on:#fff;--onink:#17181B;--blue:#8FB0FF;--sh:0 8px 28px rgba(0,0,0,.34)}}
+@media (prefers-color-scheme:dark){:root{--bg:#15171C;--ink:#fff;--soft:#DADFE9;--glass:rgba(74,80,97,.5);--edge:rgba(255,255,255,.34);--rim:rgba(255,255,255,.13);--fill:rgba(255,255,255,.1);--on:#fff;--onink:#17181B;--blue:#8FB0FF;--sh:0 8px 28px rgba(0,0,0,.34)}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
 body{font:400 17px/1.3 -apple-system,"SF Pro Text",Inter,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;letter-spacing:-.012em;color:var(--ink);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
