@@ -12,7 +12,7 @@ void main(){float d=sd(p,box.zw,r);float cover=clamp(.5-d*D,0.,1.);
  vec2 q=abs(p)-box.zw+r,s=sign(p),n=min(q.x,q.y)>0.?normalize(q)*s:(q.x>q.y?vec2(s.x,0.):vec2(0.,s.y));
  float x=1.-clamp(-d/edge,0.,1.),bend=1.-sqrt(max(0.,1.-x*x));vec2 w=box.xy+p-n*bend*edge*1.9;
  float k=soft*(1.-.55*x),l=max(0.,log2(max(k*S*.8,1.)));vec3 c=at(w,l)*2.;for(int i=0;i<12;i++){float t=float(i)*2.39996,m=sqrt((float(i)+.5)/12.);c+=at(w+vec2(cos(t),sin(t))*k*m*1.5,l);}c/=14.;
- float y=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(y),c,1.18),0.);c=light>.5?mix(c,vec3(1.),tint):mix(c,vec3(.17,.19,.25),tint*3.4);c+=x*x*x*(light>.5?.1:.07);
+ float y=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(y),c,1.18),0.);c=light>.5?mix(c,vec3(1.),tint):mix(c,vec3(.17,.18,.215),tint*3.4);c+=x*x*x*(light>.5?.1:.07);
  float lit=pow(abs(dot(n,normalize(vec2(.55,1.)))),1.6),top=n.y<0.||(n.y==0.&&n.x<0.)?1.:.72,rim=smoothstep(1.5,.2,abs(d+.75));
  c=mix(c,vec3(1.),rim*(.2+.8*lit)*top*(light>.5?.95:.62));if(light>.5)c*=1.-.05*smoothstep(3.5,1.8,abs(d+3.2))*x;
  float ring=light>.5?.16*smoothstep(1.2,.2,abs(d-.4)):0.;float out_=max(shade,ring);vec3 dark=light>.5?vec3(.1,.2,.45):vec3(0.,.01,.05);
