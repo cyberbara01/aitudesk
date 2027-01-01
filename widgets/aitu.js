@@ -209,7 +209,7 @@ const plain = (size) => Font.systemFont(size);
 const HOLD_MS = 30 * 60 * 1000;
 /** When iOS is to draw the widget again. */
 let refresh = null;
-/** What this widget was told by its buttons: { floor, day, at }, kept by its size and its «Parameter», for half an hour. */
+/** What this widget was told by its buttons: { floor, at }, kept by its size and its «Parameter», for half an hour. */
 let view = {};
 let viewKey = "";
 const see = (change) => `see ${JSON.stringify([viewKey, change])}`;
@@ -297,8 +297,6 @@ function nothing(w, D, id, value, hint) {
   line(w, hint, plain(13), SOFT, 3, 0.85);
 }
 
-const dateText = (D, d, short) => `${d.getDate()} ${(short ? D.t.monthsShort : D.t.months)[d.getMonth()]}`;
-
 // ---------------------------------------------------------------------------------------------
 // «Расписание»
 // ---------------------------------------------------------------------------------------------
@@ -347,17 +345,6 @@ function classRow(stack, { lesson, state }, D, narrow) {
   if (on) text(under, D.t.now, semi(size - 1), INK, 1);
 }
 
-/** As many of the classes as fit into `room` points; what is left of them. */
-function classList(stack, D, items, room) {
-  for (const item of items) {
-    if (room < 36) break;
-    classRow(stack, item, D);
-    stack.addSpacer(8);
-    room -= 42;
-  }
-  return room;
-}
-
 /** A row of buttons, one of them chosen. */
 function segments(stack, items, width, height) {
   const r = row(stack);
@@ -377,12 +364,94 @@ function segments(stack, items, width, height) {
   }
 }
 
-/** «Пн Вт Ср Чт Пт», and the weekend when it has classes: another day without opening the app. */
-function dayButtons(stack, D, day) {
-  const days = [1, 2, 3, 4, 5, 6, 7].filter((n) => n < 6 || D.week[n - 1].length > 0);
-  const width = Math.floor((sizeOf("large").w - 32 - 4) / days.length);
-  const items = days.map((n) => ({ label: D.t.weekdaysMin[n - 1], name: D.t.weekdays[n - 1], on: n === day, change: { day: n, floor: 0 } }));
-  segments(stack, items, width, 26);
+/** Classes of one subject that follow one another in one room are one line. */
+function joined(day) {
+  const out = [];
+  for (const l of day) {
+    const last = out[out.length - 1];
+    if (last && last.title === l.title && last.room === l.room && l.from - last.to <= 20) out[out.length - 1] = { ...last, end: l.end, to: l.to };
+    else out.push(l);
+  }
+  return out;
+}
+
+/** A stack of that width with a text at its left. */
+function cell(stack, width, value, font, color, scale) {
+  const c = row(stack);
+  c.size = new Size(width, 0);
+  if (value) text(c, value, font, color, 1, scale);
+  c.addSpacer();
+  return c;
+}
+
+/**
+ * The whole week at once, as in the picture of it (phone/weekPicture.ts): a line for a class, the day before its first one.
+ * Lines are as high as the week allows, and of two rows when there are few.
+ */
+function week(w, D, now) {
+  const { w: W, h: H } = sizeOf("large");
+  const width = W - 32;
+  const today = isoWeekday(now);
+  const days = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ n, items: joined(D.week[n - 1]) })).filter((d) => d.n < 6 || d.items.length > 0);
+  const gap = 7;
+  const room = H - 28 - gap * (days.length - 1);
+  const classes = days.reduce((sum, d) => sum + d.items.length, 0);
+  const free = days.filter((d) => d.items.length === 0).length;
+  const roomy = (room - free * 22) / classes;
+  const two = roomy >= 36;
+  const step = two ? Math.min(roomy, 42) : room / (classes + free);
+  const size = two ? 14 : Math.max(8.5, Math.min(14, step * 0.74));
+  const first = Math.round(size * 2.2);
+  const time = Math.round(size * 3.4);
+  const longest = Math.max(...days.flatMap((d) => d.items.map((l) => l.room.length)), 0);
+  const where = two ? 0 : Math.min(Math.round(width * 0.27), Math.ceil(longest * size * 0.62));
+  const what = width - first - time * (two ? 1 : 2) - where;
+  w.setPadding(14, 16, 14, 16);
+  w.addSpacer();
+  days.forEach(({ n, items }, i) => {
+    if (i > 0) {
+      w.addSpacer(3);
+      const between = w.addStack();
+      between.size = new Size(width, 1);
+      between.backgroundColor = FILL;
+      w.addSpacer(3);
+    }
+    (items.length > 0 ? items : [null]).forEach((l, k) => {
+      const r = row(w);
+      r.size = new Size(width, l || !two ? step : 22);
+      const on = l && n === today && l.from <= minutesOfDay(now) && minutesOfDay(now) < l.to;
+      if (on) {
+        r.backgroundColor = FILL;
+        r.cornerRadius = 5;
+      }
+      const day = k === 0 ? D.t.weekdaysMin[n - 1] : "";
+      const [font, color] = n === today ? [Font.boldSystemFont(size), INK] : [semi(size), SOFT];
+      if (l && two) {
+        // Beside the first row of the class, not between its two.
+        const name = column(r, first);
+        line(name, day || "\u00A0", font, color, 1, 0.8);
+        line(name, "\u00A0", plain(size - 2), SOFT);
+      } else cell(r, first, day, font, color, 0.8);
+      if (!l) {
+        cell(r, width - first, D.t.dayOff || D.t.noMore, plain(size), SOFT);
+        return;
+      }
+      if (two) {
+        const when = column(r, time);
+        line(when, l.start, semi(size), INK, 1, 0.8);
+        line(when, l.end, plain(size - 2), SOFT, 1, 0.8);
+        const about = column(r, what);
+        line(about, l.title, semi(size), INK, 1, 0.8);
+        line(about, l.room || D.t.noRoom, plain(size - 2), SOFT, 1, 0.8);
+        return;
+      }
+      cell(r, time, l.start, semi(size), INK, 0.8);
+      cell(r, time, l.end, plain(size), SOFT, 0.8);
+      cell(r, what, l.title, plain(size), INK, 0.94);
+      if (where > 0) cell(r, where, l.room, plain(size), SOFT, 0.7);
+    });
+  });
+  w.addSpacer();
 }
 
 function schedule(w, D, family, now) {
@@ -427,41 +496,7 @@ function schedule(w, D, family, now) {
     list.addSpacer();
     return undefined;
   }
-  const today = isoWeekday(now);
-  const day = chosen("day", now);
-  const date = day ? addDays(now, (day - today + 7) % 7) : now;
-  line(w, D.t.weekdays[(day || today) - 1], Font.boldSystemFont(24), INK, 1, 0.7);
-  line(w, dateText(D, date), plain(14), SOFT);
-  w.addSpacer(10);
-  dayButtons(w, D, day || (p.days[0].title === D.t.today ? today : 0));
-  w.addSpacer(12);
-  // A line is 35 points high with its space, the head of the next day 26.
-  let room = sizeOf("large").h - 32 - 58 - 40;
-  if (day) {
-    const all = D.week[day - 1];
-    if (all.length === 0) line(w, D.t.dayOff || D.t.noMore, plain(14), SOFT);
-    const running = (l) => day === today && l.from <= minutesOfDay(now) && minutesOfDay(now) < l.to;
-    classList(w, D, all.map((lesson) => ({ lesson, state: running(lesson) ? "now" : "later" })), room);
-    w.addSpacer();
-    return undefined;
-  }
-  if (p.days[0].title !== D.t.today) {
-    line(w, D.t.freeToday, plain(14), SOFT);
-    w.addSpacer(10);
-    room -= 28;
-  }
-  p.days.forEach((day) => {
-    if (day.date) {
-      if (room < 26 + 42) return;
-      line(w, day.title, semi(13), SOFT);
-      w.addSpacer(6);
-      room -= 26;
-    }
-    room = classList(w, D, day.items, room);
-    w.addSpacer(2);
-  });
-  w.addSpacer();
-  return undefined;
+  return week(w, D, now);
 }
 
 // ---------------------------------------------------------------------------------------------
