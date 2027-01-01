@@ -203,6 +203,8 @@ const HALL = new Color("#4B5F82", 0.2);
 const TONES = { P: new Color("#5FA0FF", 0.38), K: new Color("#46BE8C", 0.38), L: new Color("#9678FA", 0.38), food: new Color("#FFA028", 0.34), "": new Color("#FFFFFF", 0.07) };
 const WALL = new Color("#FFFFFF", 0.62);
 const LIT = new Color("#F76C16");
+const MARK = Color.dynamic(new Color("#FFFFFF", 0.94), new Color("#4C5467", 0.96));
+const MARK_EDGE = Color.dynamic(new Color("#101B3A", 0.16), new Color("#FFFFFF", 0.45));
 const semi = (size) => Font.semiboldSystemFont(size);
 const plain = (size) => Font.systemFont(size);
 
@@ -557,34 +559,8 @@ function corners(p) {
 
 const toneOf = (code) => TONES[(/\d{3}([PKL])$/.exec(nameOf(code)) || [])[1] || { DININGHALL: "food", ASSEMBLYHALL: "L", LIBRARY: "L" }[nameOf(code)] || ""];
 
-/** The mark over the room, its lower tip at `x`, `y`. */
-function drop(ctx, x, y, k) {
-  // Drawn in a frame of 30 by 38, larger about the middle of its head for the white edge.
-  const shape = (color, by) => {
-    const at = (a, b) => new Point(x + (a - 15) * by * k, y + (15 + (b - 15) * by - 37.5) * k);
-    const round = (r) => {
-      const o = at(15 - r, 15 - r);
-      return new Rect(o.x, o.y, 2 * r * by * k, 2 * r * by * k);
-    };
-    ctx.setFillColor(color);
-    ctx.fillEllipse(round(14.5));
-    if (by < 1) return;
-    const tail = new Path();
-    tail.move(at(6.4, 26.7));
-    tail.addCurve(at(12.6, 35), at(9.6, 29.4), at(11.2, 31.8));
-    tail.addQuadCurve(at(17.4, 35), at(15, 40));
-    tail.addCurve(at(23.6, 26.7), at(18.8, 31.8), at(20.4, 29.4));
-    tail.closeSubpath();
-    ctx.addPath(tail);
-    ctx.fillPath();
-  };
-  shape(Color.white(), 1.17);
-  shape(LIT, 1);
-  shape(Color.white(), 0.37);
-}
-
-/** The plan of `floor` around `codes`, `scale` points to a unit of the drawing: the picture, and the numbers apart from it,
- * because their colour changes with light and dark. */
+/** The plan of `floor` around `codes`, `scale` points to a unit of the drawing: the picture, and the numbers and the mark over
+ * the lit room apart from it, because their colours change with light and dark. The numbers are in pieces around the mark. */
 function drawPlan(floor, codes, w, h, scale, bare) {
   const rooms = PLAN.floors[floor];
   const wanted = rooms.filter((r) => codes.includes(r[0]));
@@ -597,15 +573,17 @@ function drawPlan(floor, codes, w, h, scale, bare) {
     return to - from <= need ? (from + to - need) / 2 : Math.max(from - 12, Math.min(to + 12 - need, mid - need / 2));
   };
   const x0 = place((at[0] + at[2]) / 2, w, all[0], all[2]);
-  // Over the room there is its mark.
-  const y0 = place((at[1] + at[3]) / 2 - (near ? 9 / scale : 0), h, all[1], all[3]);
-  const [ctx, ink] = [0, 1].map(() => {
+  // Over the room there is its mark, where the piece of the plan is high enough for both.
+  const label = near && h >= 110 ? [...new Set(wanted.map((r) => shortCode(r[0])).filter(Boolean))].join(", ") : "";
+  const y0 = place((at[1] + at[3]) / 2 - (label ? 13 / scale : 0), h, all[1], all[3]);
+  const canvas = (width, height) => {
     const c = new DrawContext();
-    c.size = new Size(w, h);
+    c.size = new Size(width, height);
     c.opaque = false;
     c.respectScreenScale = true;
     return c;
-  });
+  };
+  const ctx = canvas(w, h);
   const spot = ([x, y]) => new Point((x - x0) * scale, (y - y0) * scale);
   const trace = (path, points) => {
     points.forEach((p, i) => path[i === 0 ? "move" : "addLine"](spot(p)));
@@ -619,13 +597,14 @@ function drawPlan(floor, codes, w, h, scale, bare) {
     ctx.fillPath();
   };
   if (!bare) fill(corners(PLAN.edge), HALL);
-  const tips = (near ? wanted : []).map((r) => {
-    const b = boxOf(r[1]);
-    return spot([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]);
-  });
   const size = Math.max(7, Math.min(11, 7.5 * scale));
-  ink.setTextAlignedCenter();
-  ink.setTextColor(Color.white());
+  let mark = null;
+  if (label) {
+    const width = Math.min(w - 12, Math.ceil(label.length * 8.2) + 30);
+    const { x, y } = spot([(at[0] + at[2]) / 2, at[1]]);
+    mark = { text: label, w: width, h: 24, x: Math.round(Math.max(6, Math.min(w - 6 - width, x - width / 2))), y: Math.round(Math.max(6, y - 29)) };
+  }
+  const numbers = [];
   // All the walls are one line, so that none is drawn twice.
   const walls = new Path();
   for (const r of rooms) {
@@ -637,22 +616,35 @@ function drawPlan(floor, codes, w, h, scale, bare) {
       fill(shape, lit ? LIT : toneOf(r[0]));
       trace(walls, shape);
     }
-    // On the whole floor the numbers would only be a jumble, and the lit room has the mark.
+    // On the whole floor the numbers would only be a jumble, and the lit room has the mark or is named beside the plan.
     const code = near && !lit ? shortCode(r[0]) : "";
     const bw = (b[2] - b[0]) * scale;
     const fits = Math.min(size, (bw - 5) / (code.length * 0.62), ((b[3] - b[1]) * scale) / 1.2);
     if (!code || fits < size * 0.85) continue;
     const [x, y] = [((b[0] + b[2]) / 2 - x0) * scale, ((b[1] + b[3]) / 2 - y0) * scale];
-    if (tips.some((t) => Math.abs(t.x - x) < 22 && y > t.y - 28 && y < t.y + 8)) continue;
-    ink.setFont(semi(fits));
-    ink.drawTextInRect(code, new Rect(x - bw / 2 - 10, y - fits * 0.62, bw + 20, fits * 1.4));
+    const half = code.length * fits * 0.31;
+    if (mark && x + half > mark.x - 3 && x - half < mark.x + mark.w + 3 && y + fits / 2 > mark.y - 2 && y - fits / 2 < mark.y + mark.h + 2) continue;
+    numbers.push({ code, font: semi(fits), x: x - bw / 2 - 10, y: y - fits * 0.62, w: bw + 20, h: fits * 1.4 });
   }
   ctx.addPath(walls);
   ctx.setStrokeColor(WALL);
   ctx.setLineWidth(near ? 1.3 : 0.6);
   ctx.strokePath();
-  for (const tip of tips) drop(ctx, tip.x, tip.y + 3, 0.66);
-  return { picture: ctx.getImage(), numbers: near ? ink.getImage() : null };
+  /** The numbers of this part of the picture. */
+  const piece = (x, y, width, height) => {
+    const ink = canvas(width, height);
+    ink.setTextAlignedCenter();
+    ink.setTextColor(Color.white());
+    for (const n of numbers) {
+      if (n.x > x + width || n.x + n.w < x || n.y > y + height || n.y + n.h < y) continue;
+      ink.setFont(n.font);
+      ink.drawTextInRect(n.code, new Rect(n.x - x, n.y - y, n.w, n.h));
+    }
+    return { image: ink.getImage(), w: width, h: height };
+  };
+  const m = mark;
+  const rows = !near ? [] : !m ? [[piece(0, 0, w, h)]] : [[piece(0, 0, w, m.y)], [piece(0, m.y, m.x, m.h), m, piece(m.x + m.w, m.y, w - m.x - m.w, m.h)], [piece(0, m.y + m.h, w, h - m.y - m.h)]];
+  return { picture: ctx.getImage(), rows };
 }
 
 /** «1 2 3»: the whole of a floor for half an hour, then the room of the next class again. */
@@ -687,14 +679,44 @@ function oneSpot(floor, codes) {
 const placeNear = ({ floor, codes }) => ({ floor, codes: oneSpot(floor, codes) ? codes : codes.slice(0, 1), near: true });
 
 function planPicture(stack, { floor, codes }, width, height, scale, bare) {
-  const { picture, numbers } = drawPlan(floor, codes, width, height, scale, bare);
+  const { picture, rows } = drawPlan(floor, codes, width, height, scale, bare);
   const s = stack.addStack();
+  s.layoutVertically();
   s.size = new Size(width, height);
   s.backgroundImage = picture;
-  if (!numbers) return void s.addSpacer();
-  const i = s.addImage(numbers);
-  i.imageSize = new Size(width, height);
-  i.tintColor = INK;
+  if (rows.length === 0) return void s.addSpacer();
+  for (const parts of rows) {
+    const r = s.addStack();
+    r.layoutHorizontally();
+    r.size = new Size(width, parts[0].h);
+    for (const p of parts) {
+      if (p.text) {
+        markOf(r, p);
+        continue;
+      }
+      const i = r.addImage(p.image);
+      i.imageSize = new Size(p.w, p.h);
+      i.tintColor = INK;
+    }
+  }
+}
+
+/** The mark of the map in the app: the number of the lit room on a small pane, with the colour of the room before it. */
+function markOf(stack, { text: value, w, h }) {
+  const m = row(stack);
+  m.size = new Size(w, h);
+  m.backgroundColor = MARK;
+  m.cornerRadius = h / 2;
+  m.borderWidth = 0.7;
+  m.borderColor = MARK_EDGE;
+  m.addSpacer();
+  const dot = m.addStack();
+  dot.size = new Size(8, 8);
+  dot.backgroundColor = LIT;
+  dot.cornerRadius = 4;
+  m.addSpacer(5);
+  text(m, value, semi(13), INK, 1, 0.8);
+  m.addSpacer();
 }
 
 function map(w, D, family, now) {
